@@ -1,0 +1,30 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: node
+    static_configs:
+      - targets: ['__WEB_IP__:9100']
+        labels: {host: web}
+      - targets: ['__DB_MASTER_IP__:9100']
+        labels: {host: db-master}
+      - targets: ['__DB_SLAVE_IP__:9100']
+        labels: {host: db-slave}
+      - targets: ['localhost:9100']
+        labels: {host: monitoring}
+
+  - job_name: nginx
+    static_configs:
+      - targets: ['__WEB_IP__:9113']
+        labels: {host: web}
+
+  - job_name: mysql
+    static_configs:
+      - targets: ['__DB_MASTER_IP__:9104']
+        labels: {host: db-master}
+      - targets: ['__DB_SLAVE_IP__:9104']
+        labels: {host: db-slave}

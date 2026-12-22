@@ -1,0 +1,2 @@
+# потабличный бэкап БД со slave каждые 6 часов
+0 */6 * * * root /opt/wp-cluster/db-backup.sh >> /var/log/db-backup.log 2>&1

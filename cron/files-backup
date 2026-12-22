@@ -1,0 +1,2 @@
+# бэкап wp-content раз в сутки
+30 3 * * * root /opt/wp-cluster/files-backup.sh >> /var/log/files-backup.log 2>&1

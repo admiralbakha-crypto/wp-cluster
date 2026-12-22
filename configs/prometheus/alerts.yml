@@ -1,0 +1,33 @@
+groups:
+  - name: project
+    rules:
+      - alert: InstanceDown
+        expr: up == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "{{ $labels.host }}: цель {{ $labels.job }} недоступна"}
+      - alert: NginxDown
+        expr: nginx_up == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "nginx не отвечает"}
+      - alert: MysqlDown
+        expr: mysql_up == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "{{ $labels.host }}: MySQL не отвечает"}
+      - alert: ReplicationStopped
+        expr: mysql_slave_status_slave_io_running == 0 or mysql_slave_status_slave_sql_running == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "репликация на {{ $labels.host }} остановлена"}
+      - alert: ReplicationLag
+        expr: mysql_slave_status_seconds_behind_master > 60
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "slave отстаёт больше минуты"}
+      - alert: DiskSpaceLow
+        expr: node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} < 0.1
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "{{ $labels.host }}: меньше 10% свободного места"}
