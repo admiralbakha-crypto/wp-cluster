@@ -19,7 +19,9 @@ iptables -A INPUT -p icmp -j ACCEPT
 allow 22
 allow 9100 "$MON_IP"
 case $role in
-  web)        allow 80; allow 9113 "$MON_IP" ;;
+  web)        allow 80; allow 9113 "$MON_IP"
+              # HTTPS нет: отказываем сразу, чтобы браузер без ожидания перешёл на http
+              iptables -A INPUT -p tcp --dport 443 -j REJECT --reject-with tcp-reset ;;
   db-master)  allow 3306 "$WEB_IP"; allow 3306 "$DB_SLAVE_IP"; allow 9104 "$MON_IP" ;;
   db-slave)   allow 3306 "$WEB_IP"; allow 9104 "$MON_IP" ;;  # 3306 нужен, если slave станет master
   monitoring) allow 3000; allow 9090 ;;
