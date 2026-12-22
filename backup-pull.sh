@@ -11,7 +11,7 @@ pull() { # ip скрипт подкаталог
   local dest="$SSH_USER@$1"
   ssh -t "${SSH_OPTS[@]}" "$dest" "sudo sh -c '/opt/wp-cluster/$2 &&
     cd /var/backups/wp/$3 && latest=\$(ls | sort | tail -1) &&
-    umask 077 && tar -cf /tmp/pull.tar \"\$latest\" && chown $SSH_USER /tmp/pull.tar'"
+    umask 077 && rm -f /tmp/pull.tar && tar -cf /tmp/pull.tar \"\$latest\" && chown $SSH_USER /tmp/pull.tar'"
   scp -q "${SSH_OPTS[@]}" "$dest:/tmp/pull.tar" "backups/$3/.pull.tar"
   ssh "${SSH_OPTS[@]}" "$dest" 'rm -f /tmp/pull.tar'
   tar -C "backups/$3" -xf "backups/$3/.pull.tar"

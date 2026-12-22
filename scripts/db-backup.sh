@@ -6,9 +6,9 @@ BASE=/var/backups/wp/db
 STAMP=$(date +%F_%H-%M-%S)
 TMP="$BASE/.tmp-$STAMP"
 umask 077
-mkdir -p "$TMP"
 exec 9>/run/db-backup.lock
 flock -n 9 || { echo "бэкап уже идёт"; exit 1; }
+mkdir -p "$TMP"
 
 cleanup() {
   mysql -e 'START REPLICA SQL_THREAD' 2>/dev/null || true

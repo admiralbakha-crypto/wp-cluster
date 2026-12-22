@@ -22,7 +22,7 @@ ln -sfn /etc/nginx/sites-available/lb.conf /etc/nginx/sites-enabled/lb.conf
 rm -f /etc/nginx/sites-enabled/default
 nginx -t -q
 enable_restart nginx
-echo 'ARGS="-nginx.scrape-uri=http://127.0.0.1:8088/stub_status"' > /etc/default/prometheus-nginx-exporter
+echo 'ARGS="--nginx.scrape-uri=http://127.0.0.1:8088/stub_status"' > /etc/default/prometheus-nginx-exporter
 enable_restart prometheus-node-exporter prometheus-nginx-exporter
 
 log "WordPress"
@@ -84,6 +84,7 @@ install -m 644 "$ROOT/cron/files-backup" /etc/cron.d/files-backup
 enable_restart cron
 bash "$ROOT/scripts/firewall.sh" web
 
-code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1/")
+# Host обязателен: иначе WordPress ответит 301 на адрес из WP_HOME
+code=$(curl -s -m 30 -o /dev/null -w '%{http_code}' -H "Host: $WEB_IP" "http://127.0.0.1/")
 [[ $code == 200 ]] || die "сайт отвечает $code"
 log "web готов: http://$WEB_IP"

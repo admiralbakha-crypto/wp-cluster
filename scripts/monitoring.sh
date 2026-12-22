@@ -31,8 +31,15 @@ install -m 644 "$ROOT/configs/grafana/dashboards.yml" /etc/grafana/provisioning/
 install -m 644 "$ROOT/configs/grafana/dashboard.json" /var/lib/grafana/dashboards/wpcluster.json
 enable_restart grafana-server
 for _ in {1..60}; do curl -fs http://localhost:3000/api/health >/dev/null && break; sleep 2; done
-grafana cli --homepath /usr/share/grafana admin reset-admin-password "$GRAFANA_PASS" >/dev/null
-chown -R grafana:grafana /var/lib/grafana
+grafana_ok() { curl -fs -u "admin:$GRAFANA_PASS" http://localhost:3000/api/user >/dev/null; }
+if ! grafana_ok; then
+  # пути как у службы (/etc/default/grafana-server), иначе cli меняет пароль в другой базе
+  grafana cli --homepath /usr/share/grafana --config /etc/grafana/grafana.ini \
+    --configOverrides "cfg:default.paths.data=/var/lib/grafana cfg:default.paths.logs=/var/log/grafana" \
+    admin reset-admin-password "$GRAFANA_PASS" >/dev/null || true
+  chown -R grafana:grafana /var/lib/grafana /var/log/grafana
+fi
+grafana_ok || die "пароль admin в Grafana не установлен"
 
 bash "$ROOT/scripts/firewall.sh" monitoring
 log "готово: Prometheus http://$MON_IP:9090 , Grafana http://$MON_IP:3000"
